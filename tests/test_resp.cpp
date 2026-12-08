@@ -258,7 +258,7 @@ TEST_CASE("resp: element with wrong prefix") {
 TEST_CASE("resp: trailing garbage after a valid command is an error later") {
     RespParser p;
     p.feed("*1\r\n$2\r\nok\r\n");
-    p.feed("\xFF\xFEbad\r\n");  // complete line with a bad prefix
+    p.feed("\xFF\xFE" "bad\r\n");  // complete line with a bad prefix
     auto r = p.next();  // first command still parses from intact bytes
     CHECK(r.status == RespParser::Status::Complete);
     CHECK(r.args == (std::vector<std::string>{"ok"}));
@@ -361,9 +361,10 @@ TEST_CASE("resp: executeCommand maps dispatcher replies to RespValues") {
     v = executeCommand(disp, {"SET", "k", "v"});
     CHECK_EQ(v.serialize(), std::string("+OK\r\n"));
 
-    // GET hit -> simple string with the value
+    // GET hit -> bulk string (binary-safe, CRLF allowed inside)
     v = executeCommand(disp, {"GET", "k"});
-    CHECK_EQ(v.serialize(), std::string("+v\r\n"));
+    CHECK(std::holds_alternative<BulkString>(v.raw()));
+    CHECK_EQ(v.serialize(), std::string("$1\r\nv\r\n"));
 
     // GET miss -> null bulk
     v = executeCommand(disp, {"GET", "missing"});
@@ -403,7 +404,7 @@ TEST_CASE("resp: end-to-end wire bytes -> parser -> execute -> wire bytes") {
     p.feed("*2\r\n$3\r\nGET\r\n$4\r\nname\r\n");
     r = p.next();
     CHECK(r.status == RespParser::Status::Complete);
-    CHECK_EQ(executeCommand(disp, r.args).serialize(), std::string("+Yasin\r\n"));
+    CHECK_EQ(executeCommand(disp, r.args).serialize(), std::string("$5\r\nYasin\r\n"));
 
     // empty bulk argument (SET with empty key)
     p.feed("*3\r\n$3\r\nSET\r\n$0\r\n\r\n$1\r\nx\r\n");

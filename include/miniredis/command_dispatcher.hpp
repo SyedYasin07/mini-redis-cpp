@@ -1,6 +1,7 @@
 #pragma once
 
 #include "miniredis/kv_store.hpp"
+#include "miniredis/resp.hpp"
 
 #include <string>
 #include <string_view>
@@ -15,6 +16,11 @@ public:
 
     // Executes a tokenized command (e.g., {"SET", "a", "1"}) and returns a printable reply.
     std::string execute(const std::vector<std::string>& args);
+
+    // Typed RESP reply path: bulk string for GET values, simple string for
+    // OK/PONG, integers for counts, errors for failures. Values containing
+    // CR/LF or binary bytes serialize correctly.
+    RespValue executeTyped(const std::vector<std::string>& args);
 
 private:
     KVStore& store_;

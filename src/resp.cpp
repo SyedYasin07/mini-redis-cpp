@@ -239,31 +239,8 @@ RespParser::Result RespParser::next() {
 // ---------------------------------------------------------------------------
 
 RespValue executeCommand(CommandDispatcher& dispatcher, const std::vector<std::string>& args) {
-    const std::string reply = dispatcher.execute(args);
-
-    static constexpr std::string_view kError = "(error) ";
-    static constexpr std::string_view kInteger = "(integer) ";
-    static constexpr std::string_view kNil = "(nil)";
-
-    if (args.empty()) {
-        return RespValue::nullBulk();
-    }
-    if (reply.rfind(kError, 0) == 0) {
-        return RespValue::error(reply.substr(kError.size()));
-    }
-    if (reply == kNil) {
-        return RespValue::nullBulk();
-    }
-    if (reply.rfind(kInteger, 0) == 0) {
-        std::int64_t n = 0;
-        const char* begin = reply.data() + kInteger.size();
-        const char* end = reply.data() + reply.size();
-        const auto [ptr, ec] = std::from_chars(begin, end, n);
-        if (ec == std::errc{} && ptr == end) {
-            return RespValue::integer(n);
-        }
-    }
-    return RespValue::simple(reply);
+    // Single source of truth: the dispatcher's typed reply path.
+    return dispatcher.executeTyped(args);
 }
 
 }  // namespace miniredis

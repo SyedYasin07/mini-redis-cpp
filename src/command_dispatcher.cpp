@@ -4,6 +4,7 @@
 #include <cctype>
 #include <charconv>
 #include <cstdint>
+#include <utility>
 
 namespace miniredis {
 namespace {
@@ -160,6 +161,95 @@ bool tokenizeLine(std::string_view line, std::vector<std::string>& outTokens, st
         outTokens.push_back(std::move(current));
     }
     return true;
+}
+
+RespValue CommandDispatcher::executeTyped(const std::vector<std::string>& args) {
+    if (args.empty()) {
+        return RespValue::nullBulk();
+    }
+
+    const std::string cmd = toUpperAscii(args[0]);
+
+    if (cmd == "PING") {
+        if (args.size() == 1) {
+            return RespValue::simple("PONG");
+        }
+        if (args.size() == 2) {
+            return RespValue::bulk(args[1]);
+        }
+        return RespValue::error(wrongArity(cmd));
+    }
+
+    if (cmd == "SET") {
+        if (args.size() != 3) {
+            return RespValue::error(wrongArity(cmd));
+        }
+        store_.set(args[1], args[2]);
+        return RespValue::simple("OK");
+    }
+
+    if (cmd == "GET") {
+        if (args.size() != 2) {
+            return RespValue::error(wrongArity(cmd));
+        }
+        auto value = store_.get(args[1]);
+        return value.has_value() ? RespValue::bulk(std::move(*value))
+                                 : RespValue::nullBulk();
+    }
+
+    if (cmd == "DEL") {
+        if (args.size() < 2) {
+            return RespValue::error(wrongArity(cmd));
+        }
+        std::vector<std::string> keys(args.begin() + 1, args.end());
+        return RespValue::integer(static_cast<std::int64_t>(store_.del(keys)));
+    }
+
+    if (cmd == "EXISTS") {
+        if (args.size() < 2) {
+            return RespValue::error(wrongArity(cmd));
+        }
+        std::vector<std::string> keys(args.begin() + 1, args.end());
+        return RespValue::integer(static_cast<std::int64_t>(store_.exists(keys)));
+    }
+
+    if (cmd == "INCRBY" || cmd == "DECRBY") {
+        if (args.size() != 3) {
+            return RespValue::error(wrongArity(cmd));
+        }
+        std::int64_t delta = 0;
+        if (!parseDelta(args[2], delta)) {
+            return RespValue::error("ERR value is not an integer or out of range");
+        }
+        std::string error;
+        auto result = (cmd == "INCRBY")
+            ? store_.incrBy(args[1], delta, error)
+            : store_.decrBy(args[1], delta, error);
+        if (!result.has_value()) {
+            return RespValue::error(std::move(error));
+        }
+        return RespValue::integer(*result);
+    }
+
+    if (cmd == "EXPIRE") {
+        if (args.size() != 3) {
+            return RespValue::error(wrongArity(cmd));
+        }
+        std::int64_t seconds = 0;
+        if (!parseDelta(args[2], seconds)) {
+            return RespValue::error("ERR value is not an integer or out of range");
+        }
+        return RespValue::integer(store_.expire(args[1], seconds) ? 1 : 0);
+    }
+
+    if (cmd == "TTL") {
+        if (args.size() != 2) {
+            return RespValue::error(wrongArity(cmd));
+        }
+        return RespValue::integer(store_.ttl(args[1]));
+    }
+
+    return RespValue::error("ERR unknown command '" + args[0] + "'");
 }
 
 }  // namespace miniredis

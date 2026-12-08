@@ -10,10 +10,10 @@ int main() {
     for (const auto& tc : miniredis::test::registry()) {
         try {
             tc.fn();
-            std::cout << "[PASS] " << tc.name << '\n';
+            std::cout << "[PASS] " << tc.name << std::endl;
             ++passed;
         } catch (const std::exception& ex) {
-            std::cout << "[FAIL] " << tc.name << " -> " << ex.what() << '\n';
+            std::cout << "[FAIL] " << tc.name << " -> " << ex.what() << std::endl;
             ++failed;
         }
     }
