@@ -10,6 +10,7 @@ enable_testing()
 add_library(miniredis_core
     src/kv_store.cpp
     src/command_dispatcher.cpp
+    src/resp.cpp
 )
 
 target_include_directories(miniredis_core
@@ -30,6 +31,7 @@ add_executable(miniredis_tests
     tests/test_main.cpp
     tests/test_store.cpp
     tests/test_ttl_lru.cpp
+    tests/test_resp.cpp
 )
 target_link_libraries(miniredis_tests PRIVATE miniredis_core)
 
