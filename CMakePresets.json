@@ -1,0 +1,41 @@
+{
+  "version": 4,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 23,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "MinGW g++ 16.2 Ninja (Debug)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "C:/Users/SYEDYA~1/AppData/Local/MICROS~1/WinGet/Packages/BRECHT~1.SOU/mingw64/bin/gcc.exe",
+        "CMAKE_CXX_COMPILER": "C:/Users/SYEDYA~1/AppData/Local/MICROS~1/WinGet/Packages/BRECHT~1.SOU/mingw64/bin/G__~1.EXE",
+        "CMAKE_MAKE_PROGRAM": "C:/Users/SYEDYA~1/AppData/Local/MICROS~1/WinGet/Packages/BRECHT~1.SOU/mingw64/bin/ninja.exe",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_STANDARD": "20",
+        "CMAKE_CXX_STANDARD_REQUIRED": "ON",
+        "CMAKE_CXX_EXTENSIONS": "OFF",
+        "CMAKE_CXX_FLAGS": "-no-canonical-prefixes"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

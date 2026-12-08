@@ -1,0 +1,19 @@
+# Build directories
+build*/
+
+# Append-only persistence logs
+*.aof
+
+# IDE and editor files
+.vscode/
+.idea/
+.vs/
+*.swp
+*.swo
+*.user
+CMakeUserPresets.json
+compile_commands.json
+
+# OS files
+.DS_Store
+Thumbs.db
